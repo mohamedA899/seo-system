@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="SEO Ops — manage strategy, task plans, and recurring SEO work across multiple sites, adapted to each site's niche, size, market, and CMS.">
+<title>SEO Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B1E23; --paper:#F7F5F0; --signal:#D6542C; --signal-dark:#A8401F;
+  --moss:#5B7461; --slate:#6B7280; --line:#E3DFD6; --surface:#FFFFFF;
+  --amber:#B8841F;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.5;}
+.app{display:flex;min-height:100vh;}
+
+/* LEFT RAIL */
+.rail{width:230px;flex-shrink:0;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;padding:20px 0;}
+.rail-brand{font-family:'Archivo',sans-serif;font-weight:700;font-size:17px;letter-spacing:.02em;padding:0 20px 20px;border-bottom:1px solid rgba(247,245,240,.12);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.rail-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--signal);flex-shrink:0;}
+.rail-section-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(247,245,240,.45);padding:0 20px;margin-bottom:8px;font-weight:600;}
+.site-list{display:flex;flex-direction:column;gap:2px;padding:0 10px;margin-bottom:20px;}
+.site-item{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;}
+.site-item:hover{background:rgba(247,245,240,.06);}
+.site-item.active{background:rgba(247,245,240,.1);border-color:rgba(247,245,240,.15);}
+.site-item-name{font-size:13.5px;font-weight:500;}
+.site-item-meta{font-size:11px;color:rgba(247,245,240,.5);font-family:'JetBrains Mono',monospace;}
+.add-site-btn{margin:0 10px;padding:9px 10px;border-radius:6px;border:1px dashed rgba(247,245,240,.25);background:transparent;color:rgba(247,245,240,.75);font-size:13px;cursor:pointer;text-align:left;font-family:inherit;}
+.add-site-btn:hover{border-color:rgba(247,245,240,.5);color:var(--paper);}
+.rail-nav{display:flex;flex-direction:column;gap:1px;padding:0 10px;margin-top:auto;}
+.rail-nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:rgba(247,245,240,.7);font-family:inherit;background:transparent;border:none;text-align:left;width:100%;}
+.rail-nav-item:hover{background:rgba(247,245,240,.06);color:var(--paper);}
+.rail-nav-item.active{background:var(--signal);color:#fff;}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.topbar-title{font-family:'Archivo',sans-serif;font-weight:700;font-size:20px;}
+.topbar-sub{font-size:12.5px;color:var(--slate);margin-top:2px;}
+.due-pill{display:flex;align-items:center;gap:6px;background:rgba(214,84,44,.08);border:1px solid rgba(214,84,44,.25);color:var(--signal-dark);padding:6px 12px;border-radius:20px;font-size:12.5px;font-weight:500;cursor:pointer;}
+.due-pill .count{font-family:'JetBrains Mono',monospace;font-weight:700;}
+.content{flex:1;padding:24px 28px;overflow-y:auto;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--line);}
+.tab{padding:9px 14px;font-size:13.5px;font-weight:500;color:var(--slate);cursor:pointer;border-bottom:2px solid transparent;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;}
+.tab:hover{color:var(--ink);}
+.tab.active{color:var(--ink);border-bottom-color:var(--signal);}
+
+/* CARDS / SURFACES */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;}
+.section-title{font-family:'Archivo',sans-serif;font-weight:600;font-size:15px;margin-bottom:4px;}
+.section-desc{font-size:12.5px;color:var(--slate);margin-bottom:14px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;}
+.btn:hover{border-color:var(--slate);}
+.btn-primary{background:var(--signal);border-color:var(--signal);color:#fff;}
+.btn-primary:hover{background:var(--signal-dark);border-color:var(--signal-dark);}
+.btn-ghost{border-color:transparent;background:transparent;}
+.btn-ghost:hover{background:rgba(27,30,35,.05);}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-danger{color:#A32D2D;}
+
+/* FORMS */
+label{display:block;font-size:12.5px;font-weight:500;color:var(--slate);margin-bottom:5px;}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;font-size:13.5px;
+  font-family:inherit;background:var(--surface);color:var(--ink);
+}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(214,84,44,.35);outline-offset:0;border-color:var(--signal);}
+textarea{resize:vertical;min-height:90px;line-height:1.6;}
+.field{margin-bottom:14px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.tag-options{display:flex;flex-wrap:wrap;gap:6px;}
+.tag-opt{padding:6px 11px;border:1px solid var(--line);border-radius:20px;font-size:12.5px;cursor:pointer;background:var(--surface);}
+.tag-opt.selected{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+/* TASK ROWS */
+.task-group{margin-bottom:22px;}
+.task-group-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.task-group-title{font-family:'Archivo',sans-serif;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);}
+.task-group-count{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--slate);background:rgba(107,114,128,.1);padding:1px 7px;border-radius:10px;}
+.task-row{display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--surface);}
+.task-row:first-child{border-top:1px solid var(--line);}
+.task-row.overdue{background:rgba(214,84,44,.04);}
+.task-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--slate);flex-shrink:0;cursor:pointer;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--surface);}
+.task-check.done{background:var(--moss);border-color:var(--moss);color:#fff;}
+.task-body{flex:1;min-width:0;}
+.task-title{font-size:13.5px;font-weight:500;margin-bottom:5px;}
+.task-title.done{color:var(--slate);text-decoration:line-through;}
+.task-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-weight:500;}
+.tag-cat{background:rgba(27,30,35,.06);color:var(--ink);}
+.tag-freq{background:rgba(91,116,97,.1);color:var(--moss);}
+.tag-cms{background:rgba(184,132,31,.12);color:var(--amber);}
+.tag-overdue{background:rgba(214,84,44,.12);color:var(--signal-dark);}
+.tag-strategy{background:rgba(91,116,97,.12);color:var(--moss);font-family:'Inter',sans-serif;font-weight:500;}
+.task-actions{display:flex;gap:4px;flex-shrink:0;}
+.icon-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;border:none;background:transparent;color:var(--slate);cursor:pointer;font-size:14px;}
+.icon-btn:hover{background:rgba(27,30,35,.06);color:var(--ink);}
+.task-detail{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--slate);}
+.task-detail ol{margin-left:18px;margin-top:6px;}
+.task-detail li{margin-bottom:3px;}
+.empty-state{text-align:center;padding:50px 20px;color:var(--slate);}
+.empty-state .icon{font-size:28px;margin-bottom:10px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(27,30,35,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.modal{background:var(--surface);border-radius:10px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;}
+.modal-title{font-family:'Archivo',sans-serif;font-weight:700;font-size:17px;margin-bottom:4px;}
+.modal-sub{font-size:12.5px;color:var(--slate);margin-bottom:18px;}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);}
+
+/* CALENDAR/CADENCE GRID */
+.cadence-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.cadence-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;}
+.cadence-label{font-family:'Archivo',sans-serif;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--slate);margin-bottom:8px;}
+.cadence-num{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:7px;font-size:13px;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,.18);}
+.loading-screen{display:flex;align-items:center;justify-content:center;height:100vh;color:var(--slate);font-size:13px;}
+@media(max-width:760px){
+  .rail{display:none;}
+  .field-row{grid-template-columns:1fr;}
+  .cadence-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js" crossorigin></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useCallback } = React;
+
+/* ===================== TASK LIBRARY ===================== */
+const TASK_LIBRARY = [{"id":"tech-01","title":"Run full technical crawl audit","category":"technical","phase":"foundation","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":9,"cms_instructions":{"wordpress":["Install Site Kit or use Screaming Frog against the live site","Check Yoast/RankMath for site-wide crawl warnings","Export crawl errors to a tracking sheet"],"shopify":["Run Screaming Frog with JS rendering enabled (Shopify is JS-heavy on collection pages)","Check Shopify's built-in SEO report under Online Store > Preferences","Flag any liquid template issues separately for dev"],"generic":["Run a full crawl with Screaming Frog or Sitebulb","Export status codes, redirect chains, and orphan pages","Prioritize fixes by traffic-weighted page value"]},"editable":true},{"id":"tech-02","title":"Fix broken internal links and redirect chains","category":"technical","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"wordpress":["Use Redirection plugin to audit and fix 404s","Check Broken Link Checker plugin report","Update internal links in Gutenberg/Elementor content directly"],"shopify":["Audit redirects under Online Store > Navigation > URL Redirects","Check for broken links left over from discontinued products","Watch for collection URLs that change when collections are deleted"],"generic":["Pull 404s from Search Console Coverage report","Map old URLs to correct destinations","Implement 301s at the server/CDN level"]},"editable":true},{"id":"tech-03","title":"Monitor Core Web Vitals (LCP, INP, CLS)","category":"technical","phase":"recurring","default_frequency":"weekly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":8,"cms_instructions":{"wordpress":["Check Site Kit's Core Web Vitals widget","Test with a caching plugin (WP Rocket/LiteSpeed) if scores are poor","Audit largest images for compression/lazy-load"],"shopify":["Check Shopify's built-in speed report in admin","Audit app bloat — every installed app adds JS weight","Review theme.liquid for unused render-blocking scripts"],"generic":["Test via PageSpeed Insights and CrUX dashboard","Identify the single largest contributor to LCP","Re-test after each fix to confirm improvement"]},"editable":true},{"id":"tech-04","title":"Audit and fix crawl budget waste","category":"technical","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["ecommerce","content/blog"],"min_size":5000,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Check for tag/category archive bloat indexing thin pages","Review robots.txt for parameter handling","Audit XML sitemap for stale or low-value URLs"],"shopify":["Audit faceted filter URLs being crawled (color/size combinations)","Set canonical tags on filtered collection views","Check robots.txt handles ?variant= parameters"],"generic":["Pull crawl stats report from Search Console","Identify low-value URL patterns consuming crawl budget","Block or noindex confirmed waste"]},"editable":true},{"id":"tech-05","title":"Validate structured data / schema markup","category":"technical","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"wordpress":["Check schema via RankMath/Yoast schema generator settings","Validate with Google's Rich Results Test","Add custom schema via plugin for unsupported types"],"shopify":["Check theme's built-in Product/Organization schema in theme.liquid","Validate via Rich Results Test on product and collection pages","Add review/FAQ schema via app or manual liquid edit if missing"],"generic":["Validate all key page types with Rich Results Test","Fix any schema errors or warnings flagged","Prioritize Product, Article, Organization, and Local Business types"]},"editable":true},{"id":"tech-06","title":"Audit and clean up XML sitemap","category":"technical","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"wordpress":["Confirm sitemap auto-generated by RankMath/Yoast is current","Remove noindexed or redirected URLs from sitemap","Submit updated sitemap in Search Console"],"shopify":["Confirm sitemap.xml is auto-updating (Shopify handles this natively)","Check for orphaned product URLs from deleted items","Verify multi-language sitemaps if using Shopify Markets"],"generic":["Confirm sitemap reflects current site structure","Remove dead/redirected/noindexed URLs","Resubmit in Search Console after major changes"]},"editable":true},{"id":"tech-07","title":"Check mobile usability issues","category":"technical","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Check Mobile Usability report in Search Console","Test responsive breakpoints on the active theme","Check tap target sizing on mobile menus"],"shopify":["Test checkout flow specifically on mobile (highest drop-off point)","Check mobile filter/sort UI on collection pages","Verify theme is using Shopify's responsive image system"],"generic":["Pull Mobile Usability report from Search Console","Manually test on a real device, not just emulator","Fix tap targets, viewport, and font-size issues"]},"editable":true},{"id":"tech-08","title":"Review and optimize site architecture / internal linking depth","category":"technical","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":50,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Map click-depth using a crawler; flag pages 4+ clicks from home","Add contextual internal links from high-authority pages","Review menu and footer link structure for orphaned sections"],"shopify":["Review collection-to-product linking depth","Add related-products and cross-sell internal links","Check that key collections are reachable from main nav"],"generic":["Run a crawl-depth report","Flag and fix orphan pages and excessive depth","Strengthen internal links to priority pages"]},"editable":true},{"id":"tech-09","title":"Audit canonical tags for conflicts","category":"technical","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["ecommerce"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Check canonical output on paginated and tag archive pages","Verify plugin-generated canonicals match intended URL"],"shopify":["Audit canonicals on filtered/sorted collection variants","Verify product canonical points to primary collection, not duplicate paths"],"generic":["Crawl and export all canonical tags","Flag self-referencing errors and cross-domain mismatches"]},"editable":true},{"id":"tech-10","title":"Set up or audit log file analysis","category":"technical","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":10000,"max_size":999999},"priority_weight":5,"cms_instructions":{"wordpress":["Pull server logs via host (Kinsta/WP Engine both expose log access)","Identify which pages Googlebot actually crawls vs. priority pages"],"shopify":["Note: Shopify doesn't expose raw server logs — use Search Console crawl stats as a proxy"],"generic":["Analyze log files with Screaming Frog Log Analyzer or similar","Compare bot crawl frequency against page priority"]},"editable":true},{"id":"tech-11","title":"Verify HTTPS, security headers, and mixed content","category":"technical","phase":"foundation","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":8,"cms_instructions":{"wordpress":["Force SSL via plugin or .htaccess redirect","Scan for mixed-content warnings using a crawler","Update hardcoded http:// links in old content"],"shopify":["Shopify enforces HTTPS by default — verify custom domain SSL is active","Check for mixed content from embedded third-party apps"],"generic":["Confirm full-site HTTPS redirect with no mixed content","Check security headers (HSTS, CSP) where applicable"]},"editable":true},{"id":"tech-12","title":"Set up rank tracking and analytics baseline","category":"technical","phase":"foundation","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":9,"cms_instructions":{"wordpress":["Install GA4 via Site Kit; verify GSC property is verified","Set up rank tracking for primary keyword set"],"shopify":["Install GA4 via Shopify's native integration (avoid duplicate tracking from theme + app)","Verify GSC property covers both domain and any storefront subdomains"],"generic":["Verify GA4 and Search Console are correctly connected","Establish a rank-tracking baseline for target keywords"]},"editable":true},{"id":"cont-01","title":"Conduct keyword research and build target keyword map","category":"content","phase":"foundation","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":9,"cms_instructions":{"wordpress":["Map keywords to existing pages/posts using a spreadsheet","Flag content gaps for new posts"],"shopify":["Map keywords across product, collection, and blog content separately","Prioritize commercial-intent terms for product/collection pages"],"generic":["Build a keyword map grouped by intent and funnel stage","Assign each keyword cluster to an existing or planned page"]},"editable":true},{"id":"cont-02","title":"Audit and update underperforming existing content","category":"content","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":8,"cms_instructions":{"wordpress":["Pull pages with declining impressions from Search Console","Refresh content, update dates, add missing subheadings/FAQs"],"shopify":["Refresh top product descriptions and collection intro copy","Update blog posts tied to seasonal or trending product pushes"],"generic":["Identify content with declining rankings or impressions","Refresh facts, depth, and structure; resubmit for indexing"]},"editable":true},{"id":"cont-03","title":"Publish new blog/article content against keyword map","category":"content","phase":"recurring","default_frequency":"weekly","applies_if":{"market":["any"],"niche_tags":["content/blog","saas","ecommerce"],"min_size":0,"max_size":999999},"priority_weight":8,"cms_instructions":{"wordpress":["Draft in Gutenberg, set focus keyword in RankMath/Yoast","Add internal links to relevant existing pages before publishing"],"shopify":["Publish via Shopify's blog engine; ensure blog is linked from main nav","Cross-link to relevant product/collection pages"],"generic":["Draft against the keyword map and target intent","Add internal links both to and from the new piece"]},"editable":true},{"id":"cont-04","title":"Optimize title tags and meta descriptions sitewide","category":"content","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"wordpress":["Bulk review via RankMath/Yoast's title/meta overview","Prioritize pages with low CTR despite decent impressions"],"shopify":["Edit via each product/collection's SEO section in admin","Use bulk editor for title tag patterns across product types"],"generic":["Pull CTR data from Search Console","Rewrite titles/metas for the lowest-CTR, highest-impression pages first"]},"editable":true},{"id":"cont-05","title":"Optimize header structure (H1-H3) for target pages","category":"content","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"wordpress":["Check for multiple H1s caused by theme + content conflicts","Restructure headers to reflect logical content hierarchy"],"shopify":["Check theme template H1 usage on product/collection pages doesn't conflict with content H1s"],"generic":["Audit one H1 per page and logical H2/H3 nesting","Align headers with target keyword variations naturally"]},"editable":true},{"id":"cont-06","title":"Build/update topic clusters and pillar content","category":"content","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["saas","content/blog"],"min_size":20,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Use category/tag taxonomy to group cluster content","Add a pillar page linking out to all cluster articles"],"shopify":["Group cluster content under a blog collection or tagged series","Link pillar guide from relevant collection pages"],"generic":["Identify pillar topics and supporting cluster articles","Interlink cluster content back to the pillar page"]},"editable":true},{"id":"cont-07","title":"Optimize product/service page copy for conversion + search intent","category":"content","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["ecommerce","local-service"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"wordpress":["Update service page copy with location/intent-specific language"],"shopify":["Rewrite product descriptions beyond manufacturer copy-paste (common duplicate content issue)","Add unique copy to top-revenue collection pages"]},"editable":true},{"id":"cont-08","title":"Audit content for E-E-A-T signals (author bios, credentials, citations)","category":"content","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Add/update author bio boxes with credentials on key articles","Add Person schema to author pages"],"shopify":["Add brand story/credential content to About page and key collections"],"generic":["Ensure author/expert attribution is visible and accurate","Add citations for factual claims where relevant"]},"editable":true},{"id":"cont-09","title":"Identify and fix content cannibalization","category":"content","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":30,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Pull queries from Search Console where multiple URLs rank for the same term","Consolidate or differentiate competing pages"],"shopify":["Check for overlapping product/collection pages targeting the same query"],"generic":["Identify keyword overlap across pages via Search Console","Merge, redirect, or differentiate competing content"]},"editable":true},{"id":"cont-10","title":"Update FAQ content and add FAQ schema","category":"content","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":4,"cms_instructions":{"wordpress":["Add via RankMath/Yoast FAQ block with schema auto-generation"],"shopify":["Add FAQ section via theme block or app; verify schema renders correctly"]},"editable":true},{"id":"cont-11","title":"Repurpose top content into new formats (video, infographic, etc.)","category":"content","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["content/blog","saas"],"min_size":0,"max_size":999999},"priority_weight":3,"cms_instructions":{"generic":["Identify top-performing articles by traffic","Repurpose into video script, infographic, or social carousel"]},"editable":true},{"id":"cont-12","title":"Review and refresh seasonal/evergreen content calendar","category":"content","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["ecommerce","local-service"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Map upcoming seasonal opportunities to content/promo pages","Schedule updates ahead of seasonal demand windows"]},"editable":true},{"id":"link-01","title":"Conduct backlink audit and disavow toxic links","category":"links","phase":"foundation","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"generic":["Export backlink profile via Ahrefs/Semrush/GSC","Flag spammy/toxic domains and prepare disavow file if needed"]},"editable":true},{"id":"link-02","title":"Identify and pursue link-building opportunities","category":"links","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"generic":["Identify competitor backlinks not yet earned","Outreach for guest posts, resource links, or digital PR placements"]},"editable":true},{"id":"link-03","title":"Monitor new and lost backlinks","category":"links","phase":"recurring","default_frequency":"weekly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"generic":["Check backlink monitoring tool for new/lost links","Follow up on lost high-value links where recoverable"]},"editable":true},{"id":"link-04","title":"Build/update internal resource page or linkable asset","category":"links","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["saas","content/blog"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Create a data study, tool, or comprehensive guide designed to earn links","Promote to relevant publications/newsletters"]},"editable":true},{"id":"link-05","title":"Reclaim unlinked brand mentions","category":"links","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":4,"cms_instructions":{"generic":["Search for unlinked brand mentions across the web","Reach out requesting a link be added"]},"editable":true},{"id":"link-06","title":"Audit anchor text distribution for over-optimization","category":"links","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":4,"cms_instructions":{"generic":["Pull anchor text report from backlink tool","Flag unnatural over-optimization patterns"]},"editable":true},{"id":"link-07","title":"Pursue digital PR / press placements","category":"links","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["national","global"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Pitch a newsworthy angle, data point, or expert commentary to relevant journalists/publications"]},"editable":true},{"id":"link-08","title":"Build relationships with industry newsletters/communities","category":"links","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["saas"],"min_size":0,"max_size":999999},"priority_weight":3,"cms_instructions":{"generic":["Identify relevant niche newsletters and communities","Contribute or sponsor for exposure and backlinks"]},"editable":true},{"id":"link-09","title":"Evaluate competitor link gap quarterly","category":"links","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Run a link-gap report against top 3-5 competitors","Prioritize achievable, relevant gap opportunities"]},"editable":true},{"id":"link-10","title":"Audit internal link equity flow to priority pages","category":"links","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":50,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Map which pages receive the most internal link equity","Redirect link equity toward commercially important pages"]},"editable":true},{"id":"loc-01","title":"Claim and fully optimize Google Business Profile","category":"local","phase":"foundation","default_frequency":"one-time","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":9,"cms_instructions":{"generic":["Verify and claim listing","Complete all fields: categories, services, hours, photos, description"]},"editable":true},{"id":"loc-02","title":"Post weekly Google Business Profile updates","category":"local","phase":"recurring","default_frequency":"weekly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"generic":["Post an offer, update, or photo to GBP","Keep posts tied to real promotions/events for authenticity"]},"editable":true},{"id":"loc-03","title":"Monitor and respond to customer reviews","category":"local","phase":"recurring","default_frequency":"daily","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":8,"cms_instructions":{"generic":["Check GBP, Yelp, and Facebook for new reviews","Respond to all reviews within 24-48 hours, especially negative ones"]},"editable":true},{"id":"loc-04","title":"Build and audit local citations (NAP consistency)","category":"local","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"generic":["Audit name/address/phone consistency across major directories","Fix discrepancies and submit to new relevant directories"]},"editable":true},{"id":"loc-05","title":"Track local pack rankings for target keywords","category":"local","phase":"recurring","default_frequency":"weekly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"generic":["Track local pack position across target service + location terms","Note any drops correlating with GBP or review changes"]},"editable":true},{"id":"loc-06","title":"Build/optimize location-specific landing pages","category":"local","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"wordpress":["Build dedicated location pages with unique copy per service area"],"generic":["Create or refresh unique landing pages per service area","Avoid duplicate template copy across locations"]},"editable":true},{"id":"loc-07","title":"Add/update LocalBusiness schema","category":"local","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"wordpress":["Add via RankMath/Yoast Local SEO module"],"generic":["Validate LocalBusiness schema with correct address, hours, geo-coordinates"]},"editable":true},{"id":"loc-08","title":"Run local link-building outreach (chambers, sponsorships, local press)","category":"local","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":4,"cms_instructions":{"generic":["Identify local sponsorship, chamber of commerce, or press opportunities for links"]},"editable":true},{"id":"loc-09","title":"Monitor competitor local pack presence","category":"local","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":4,"cms_instructions":{"generic":["Track which competitors appear in local pack for target terms","Note new entrants or ranking shifts"]},"editable":true},{"id":"loc-10","title":"Audit Google Business Profile Q&A section","category":"local","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["local"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":3,"cms_instructions":{"generic":["Seed and answer common customer questions proactively","Monitor for incorrect public answers and correct them"]},"editable":true},{"id":"ux-01","title":"Audit site navigation and information architecture","category":"ux","phase":"foundation","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"generic":["Map current nav structure against user intent and search demand","Simplify paths to highest-priority pages"]},"editable":true},{"id":"ux-02","title":"Test and optimize site search functionality","category":"ux","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["ecommerce","content/blog"],"min_size":50,"max_size":999999},"priority_weight":4,"cms_instructions":{"shopify":["Audit native or app-based search for relevant results on misspellings/synonyms"],"generic":["Test internal search for common queries","Check for zero-result searches and fix"]},"editable":true},{"id":"ux-03","title":"Review and reduce intrusive interstitials/pop-ups","category":"ux","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Audit pop-up timing and screen coverage, especially on mobile","Ensure compliance with Google's intrusive interstitial guidelines"]},"editable":true},{"id":"ux-04","title":"Optimize checkout/conversion funnel flow","category":"ux","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["ecommerce"],"min_size":0,"max_size":999999},"priority_weight":6,"cms_instructions":{"shopify":["Review checkout drop-off in analytics","Test guest checkout and reduce form friction"]},"editable":true},{"id":"ux-05","title":"Audit accessibility (alt text, contrast, keyboard nav)","category":"ux","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Run an accessibility scan (axe, WAVE)","Fix missing alt text and contrast failures, which also support image SEO"]},"editable":true},{"id":"ux-06","title":"Test page layout stability (avoid CLS-causing shifts)","category":"ux","phase":"recurring","default_frequency":"monthly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":5,"cms_instructions":{"generic":["Check ad/embed-heavy pages for layout shift during load","Reserve space for dynamically loaded elements"]},"editable":true},{"id":"ux-07","title":"Review mobile menu and tap-target usability","category":"ux","phase":"recurring","default_frequency":"quarterly","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":4,"cms_instructions":{"generic":["Test mobile nav for thumb-reachability and spacing","Confirm dropdowns/accordions function correctly on touch"]},"editable":true},{"id":"ux-08","title":"Run a full site UX heuristic review post-redesign","category":"ux","phase":"audit","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":7,"cms_instructions":{"generic":["Run a heuristic UX evaluation against the new design","Flag any regressions in conversion-critical flows"]},"editable":true},{"id":"aud-01","title":"Diagnose traffic/ranking drop — identify algorithm vs. technical cause","category":"technical","phase":"audit","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":10,"cms_instructions":{"generic":["Overlay traffic drop date against known algorithm update timelines","Check Search Console for manual actions or security issues","Rule out technical causes (deindexing, server errors, robots.txt changes)"]},"editable":true},{"id":"aud-02","title":"Audit for manual action or spam policy violations","category":"technical","phase":"audit","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":10,"cms_instructions":{"generic":["Check Search Console Manual Actions report","Review recent link-building or content practices against spam policies"]},"editable":true},{"id":"aud-03","title":"Build recovery action plan with sequenced priorities","category":"content","phase":"audit","default_frequency":"one-time","applies_if":{"market":["any"],"niche_tags":["any"],"min_size":0,"max_size":999999},"priority_weight":9,"cms_instructions":{"generic":["Sequence fixes by estimated impact and effort","Set checkpoints to measure recovery progress post-fix"]},"editable":true}];
+const NICHE_TAGS = [{"value":"ecommerce","label":"E-commerce"},{"value":"saas","label":"SaaS / Software"},{"value":"local-service","label":"Local Service Business"},{"value":"content/blog","label":"Content / Publisher"},{"value":"any","label":"General / Other"}];
+const MARKET_OPTIONS = [{"value":"local","label":"Local"},{"value":"national","label":"National"},{"value":"global","label":"Global"}];
+const CMS_OPTIONS = [{"value":"wordpress","label":"WordPress"},{"value":"shopify","label":"Shopify"},{"value":"generic","label":"Other / Custom"}];
+const STATUS_OPTIONS = [{"value":"new","label":"New site (needs foundation)"},{"value":"established","label":"Established (ongoing maintenance)"},{"value":"recovery","label":"Recovery (traffic/ranking drop)"}];
+
+const FREQ_DAYS = { "daily":1, "weekly":7, "monthly":30, "quarterly":90, "one-time":null };
+const FREQ_LABEL = { "daily":"Daily","weekly":"Weekly","monthly":"Monthly","quarterly":"Quarterly","one-time":"One-time" };
+const CAT_LABEL = { technical:"Technical", content:"Content", links:"Links", local:"Local", ux:"UX" };
+
+/* ===================== STRATEGY SIGNAL EXTRACTION =====================
+   This is plain keyword/phrase matching against the strategy text, not real NLP.
+   It looks for words a specialist would naturally write when emphasizing a
+   category or niche, and uses that to boost matching tasks. Transparent and
+   editable — the vocabulary lives here, in one place, so it's easy to extend. */
+const STRATEGY_SIGNAL_VOCAB = {
+  category: {
+    technical: ["site speed", "page speed", "core web vitals", "crawl", "indexing", "technical seo", "schema", "site architecture", "redirects", "mobile usability", "sitemap", "canonical", "log file", "https", "security"],
+    content: ["content", "blog", "article", "keyword", "topic cluster", "pillar", "copywriting", "e-e-a-t", "eat signals", "faq", "guide", "publish"],
+    links: ["backlink", "link building", "outreach", "digital pr", "press", "guest post", "authority", "domain rating", "referring domain"],
+    local: ["local", "google business profile", "gbp", "citation", "nap", "review", "map pack", "local pack", "service area", "near me"],
+    ux: ["ux", "user experience", "conversion", "checkout", "navigation", "accessibility", "mobile experience", "bounce rate", "page layout"]
+  },
+  niche: {
+    ecommerce: ["ecommerce", "e-commerce", "product page", "collection page", "cart", "checkout", "shopify", "store"],
+    saas: ["saas", "software", "trial", "subscription", "feature page", "demo"],
+    "local-service": ["local service", "service area", "appointment", "booking", "plumber", "contractor", "clinic", "salon"],
+    "content/blog": ["publisher", "editorial", "blog", "media site", "newsletter"]
+  }
+};
+
+/* Returns { categoryScores: {technical: 3, ...}, nicheScores: {...}, matchedTerms: [...] } */
+function extractStrategySignals(text) {
+  const lower = (text || "").toLowerCase();
+  const categoryScores = {}; const nicheScores = {}; const matchedTerms = [];
+  if (!lower.trim()) return { categoryScores, nicheScores, matchedTerms };
+
+  Object.entries(STRATEGY_SIGNAL_VOCAB.category).forEach(([cat, terms]) => {
+    terms.forEach(term => {
+      if (lower.includes(term)) {
+        categoryScores[cat] = (categoryScores[cat] || 0) + 1;
+        matchedTerms.push(term);
+      }
+    });
+  });
+  Object.entries(STRATEGY_SIGNAL_VOCAB.niche).forEach(([niche, terms]) => {
+    terms.forEach(term => {
+      if (lower.includes(term)) {
+        nicheScores[niche] = (nicheScores[niche] || 0) + 1;
+        matchedTerms.push(term);
+      }
+    });
+  });
+  return { categoryScores, nicheScores, matchedTerms };
+}
+
+/* ===================== STORAGE HELPERS ===================== */
+// Storage uses the browser's localStorage — data persists per-browser, per-device.
+// It does not sync across devices or browsers. Clearing browser data will erase it.
+async function storageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { console.error('storage get failed', e); return fallback; }
+}
+async function storageSet(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.error('storage set failed', e); }
+}
+
+function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 10); }
+function todayISO() { return new Date().toISOString().slice(0,10); }
+function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
+
+/* Filters the master library down to a site's active task set based on its profile */
+function buildActiveTasks(profile) {
+  return TASK_LIBRARY.filter(t => {
+    const a = t.applies_if;
+    const marketOk = a.market.includes("any") || a.market.includes(profile.market);
+    const nicheOk = a.niche_tags.includes("any") || a.niche_tags.some(n => profile.niche.includes(n));
+    const sizeOk = profile.size >= a.min_size && profile.size <= a.max_size;
+    if (profile.status !== 'recovery' && t.phase === 'audit') return false;
+    if (profile.status !== 'new' && t.phase === 'foundation') {
+      // established/recovery sites skip foundation tasks unless explicitly re-enabled later
+      return false;
+    }
+    return marketOk && nicheOk && sizeOk;
+  });
+}
+
+/* ===================== TOAST ===================== */
+function useToast() {
+  const [msg, setMsg] = useState(null);
+  const show = useCallback((m) => { setMsg(m); setTimeout(() => setMsg(null), 2200); }, []);
+  return [msg, show];
+}
+
+/* ===================== ICONS (inline svg, tiny set) ===================== */
+const Icon = ({ name, size = 16 }) => {
+  const paths = {
+    plus: "M8 1v14M1 8h14", check: "M2 8l4 4 8-9",
+    edit: "M11 2l3 3-8 8H3v-3l8-8z", trash: "M3 4h10M5 4V2h6v2M5 4l1 10h4l1-10",
+    chevdown: "M3 5l5 5 5-5", chevright: "M5 3l5 5-5 5",
+    bell: "M8 2a3 3 0 0 0-3 3v3l-1.5 2h9L11 8V5a3 3 0 0 0-3-3zM6.5 13a1.5 1.5 0 0 0 3 0",
+    x: "M3 3l10 10M13 3L3 13", calendar: "M2 3h12v11H2V3zM2 6h12M5 1v3M11 1v3",
+    list: "M3 4h10M3 8h10M3 12h10", target: "M8 1a7 7 0 100 14 7 7 0 000-14zM8 5a3 3 0 100 6 3 3 0 000-6zM8 8h0",
+    doc: "M4 1h6l3 3v11H4V1zM10 1v3h3"
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d={paths[name] || ""} />
+    </svg>
+  );
+};
+
+/* ===================== SITE FORM (create / edit profile) ===================== */
+function SiteForm({ initial, onSave, onCancel }) {
+  const [name, setName] = useState(initial?.name || "");
+  const [url, setUrl] = useState(initial?.url || "");
+  const [market, setMarket] = useState(initial?.market || "local");
+  const [niche, setNiche] = useState(initial?.niche || []);
+  const [size, setSize] = useState(initial?.size ?? 20);
+  const [cms, setCms] = useState(initial?.cms || "wordpress");
+  const [status, setStatus] = useState(initial?.status || "new");
+
+  const toggleNiche = (v) => setNiche(n => n.includes(v) ? n.filter(x => x !== v) : [...n, v]);
+
+  const submit = () => {
+    if (!name.trim()) return;
+    onSave({
+      id: initial?.id || uid("site"),
+      name: name.trim(), url: url.trim(),
+      market, niche: niche.length ? niche : ["any"],
+      size: Number(size) || 0, cms, status,
+      createdAt: initial?.createdAt || todayISO()
+    });
+  };
+
+  return (
+    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onCancel()}>
+      <div className="modal">
+        <div className="modal-title">{initial ? "Edit site profile" : "Add a site"}</div>
+        <div className="modal-sub">This profile decides which tasks apply and how often they repeat.</div>
+
+        <div className="field">
+          <label>Site name</label>
+          <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Acme Plumbing" />
+        </div>
+        <div className="field">
+          <label>URL (optional)</label>
+          <input type="text" value={url} onChange={e => setUrl(e.target.value)} placeholder="acmeplumbing.com" />
+        </div>
+
+        <div className="field-row">
+          <div className="field">
+            <label>Market</label>
+            <select value={market} onChange={e => setMarket(e.target.value)}>
+              {MARKET_OPTIONS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>CMS</label>
+            <select value={cms} onChange={e => setCms(e.target.value)}>
+              {CMS_OPTIONS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div className="field">
+          <label>Niche (select all that apply)</label>
+          <div className="tag-options">
+            {NICHE_TAGS.filter(n => n.value !== "any").map(n => (
+              <div key={n.value} className={"tag-opt" + (niche.includes(n.value) ? " selected" : "")} onClick={() => toggleNiche(n.value)}>{n.label}</div>
+            ))}
+          </div>
+        </div>
+
+        <div className="field-row">
+          <div className="field">
+            <label>Approx. size (pages)</label>
+            <input type="number" min="0" value={size} onChange={e => setSize(e.target.value)} />
+          </div>
+          <div className="field">
+            <label>Status</label>
+            <select value={status} onChange={e => setStatus(e.target.value)}>
+              {STATUS_OPTIONS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div className="modal-footer">
+          <button className="btn" onClick={onCancel}>Cancel</button>
+          <button className="btn btn-primary" onClick={submit}>{initial ? "Save changes" : "Add site"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ===================== TASK EDIT MODAL ===================== */
+function TaskEditModal({ task, onSave, onCancel, onDelete }) {
+  const [title, setTitle] = useState(task.title);
+  const [freq, setFreq] = useState(task.frequency);
+  const [notes, setNotes] = useState(task.notes || "");
+
+  return (
+    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onCancel()}>
+      <div className="modal">
+        <div className="modal-title">Edit task</div>
+        <div className="modal-sub">Manual edits stick — changing the site profile later won't override this.</div>
+        <div className="field">
+          <label>Task title</label>
+          <input type="text" value={title} onChange={e => setTitle(e.target.value)} />
+        </div>
+        <div className="field">
+          <label>Frequency</label>
+          <select value={freq} onChange={e => setFreq(e.target.value)}>
+            {Object.keys(FREQ_LABEL).map(f => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label>Notes (optional)</label>
+          <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Any specifics for this site..." />
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-danger" onClick={() => onDelete(task.id)}><Icon name="trash" size={13}/> Remove task</button>
+          <div style={{flex:1}}></div>
+          <button className="btn" onClick={onCancel}>Cancel</button>
+          <button className="btn btn-primary" onClick={() => onSave({ ...task, title, frequency: freq, notes, edited: true })}>Save</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Add custom task modal */
+function AddTaskModal({ onSave, onCancel }) {
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("technical");
+  const [freq, setFreq] = useState("monthly");
+
+  return (
+    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onCancel()}>
+      <div className="modal">
+        <div className="modal-title">Add custom task</div>
+        <div className="modal-sub">For anything specific to this site that isn't in the library.</div>
+        <div className="field">
+          <label>Task title</label>
+          <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Migrate legacy URLs" />
+        </div>
+        <div className="field-row">
+          <div className="field">
+            <label>Category</label>
+            <select value={category} onChange={e => setCategory(e.target.value)}>
+              {Object.keys(CAT_LABEL).map(c => <option key={c} value={c}>{CAT_LABEL[c]}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>Frequency</label>
+            <select value={freq} onChange={e => setFreq(e.target.value)}>
+              {Object.keys(FREQ_LABEL).map(f => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn" onClick={onCancel}>Cancel</button>
+          <button className="btn btn-primary" disabled={!title.trim()} onClick={() => title.trim() && onSave({ title: title.trim(), category, freq })}>Add task</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ===================== TASK ROW ===================== */
+function TaskRow({ taskState, libTask, onToggle, onEdit, strategyBoost }) {
+  const [expanded, setExpanded] = useState(false);
+  const title = taskState.title || libTask?.title || "Untitled task";
+  const category = taskState.category || libTask?.category || "technical";
+  const freq = taskState.frequency;
+  const cms = taskState.cms;
+
+  let overdue = false;
+  if (taskState.lastDone && FREQ_DAYS[freq]) {
+    overdue = daysBetween(taskState.lastDone, todayISO()) > FREQ_DAYS[freq];
+  } else if (!taskState.lastDone && freq !== 'one-time') {
+    overdue = true;
+  }
+  const instructions = libTask?.cms_instructions?.[cms] || libTask?.cms_instructions?.generic || [];
+
+  return (
+    <div className={"task-row" + (overdue && !taskState.done ? " overdue" : "")}>
+      <div className={"task-check" + (taskState.done ? " done" : "")} onClick={() => onToggle(taskState.id)}>
+        {taskState.done && <Icon name="check" size={11} />}
+      </div>
+      <div className="task-body">
+        <div className={"task-title" + (taskState.done ? " done" : "")}>{title}</div>
+        <div className="task-tags">
+          <span className="tag tag-cat">{CAT_LABEL[category] || category}</span>
+          {freq && <span className="tag tag-freq">{FREQ_LABEL[freq]}</span>}
+          {cms && cms !== 'generic' && <span className="tag tag-cms">{cms === 'wordpress' ? 'WordPress' : 'Shopify'}</span>}
+          {overdue && !taskState.done && <span className="tag tag-overdue">Due</span>}
+          {strategyBoost > 0 && <span className="tag tag-strategy" title="Matched terms in your strategy doc">From your strategy</span>}
+          {instructions.length > 0 && (
+            <span className="tag tag-cat" style={{cursor:'pointer'}} onClick={() => setExpanded(e => !e)}>
+              {expanded ? 'Hide steps' : 'How to'}
+            </span>
+          )}
+        </div>
+        {expanded && instructions.length > 0 && (
+          <div className="task-detail">
+            <ol>{instructions.map((s, i) => <li key={i}>{s}</li>)}</ol>
+          </div>
+
+        )}
+        {taskState.notes && <div className="task-detail" style={{borderTop:'none',paddingTop:0,marginTop:6}}>{taskState.notes}</div>}
+      </div>
+      <div className="task-actions">
+        <button className="icon-btn" onClick={() => onEdit(taskState)} aria-label="Edit task"><Icon name="edit" size={13} /></button>
+      </div>
+    </div>
+  );
+}
+
+/* ===================== DUE TODAY VIEW ===================== */
+function DueView({ allSitesTasks, sites, onToggle }) {
+  const dueItems = [];
+  Object.entries(allSitesTasks).forEach(([siteId, tasks]) => {
+    const site = sites.find(s => s.id === siteId);
+    if (!site) return;
+    tasks.forEach(t => {
+      if (t.done || t.frequency === 'one-time' && t.completedOnce) return;
+      let overdue = false, dueSoon = false;
+      if (t.lastDone && FREQ_DAYS[t.frequency]) {
+        const diff = daysBetween(t.lastDone, todayISO());
+        overdue = diff > FREQ_DAYS[t.frequency];
+        dueSoon = diff === FREQ_DAYS[t.frequency] - 1;
+      } else if (!t.lastDone) {
+        overdue = true;
+      }
+      if (overdue || dueSoon) dueItems.push({ ...t, siteName: site.name, siteId, overdue });
+    });
+  });
+  dueItems.sort((a,b) => (b.overdue - a.overdue));
+
+  if (dueItems.length === 0) {
+    return <div className="empty-state"><div className="icon"><Icon name="check" size={28}/></div><div>Nothing due right now. The board is clear.</div></div>;
+  }
+
+  return (
+    <div>
+      {dueItems.map(t => (
+        <div key={t.siteId + t.id} className={"task-row" + (t.overdue ? " overdue" : "")}>
+          <div className="task-check" onClick={() => onToggle(t.siteId, t.id)}></div>
+          <div className="task-body">
+            <div className="task-title">{t.title}</div>
+            <div className="task-tags">
+              <span className="tag tag-cat">{t.siteName}</span>
+              <span className="tag tag-cat">{CAT_LABEL[t.category] || t.category}</span>
+              {t.frequency && <span className="tag tag-freq">{FREQ_LABEL[t.frequency]}</span>}
+              {t.overdue && <span className="tag tag-overdue">Overdue</span>}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ===================== MAIN APP ===================== */
+function App() {
+  const [loading, setLoading] = useState(true);
+  const [sites, setSites] = useState([]);
+  const [activeSiteId, setActiveSiteId] = useState(null);
+  const [siteTasks, setSiteTasks] = useState({});       // { siteId: [taskState,...] }
+  const [siteStrategy, setSiteStrategy] = useState({});  // { siteId: "text" }
+  const [view, setView] = useState("plan");              // plan | strategy | due | settings
+  const [showSiteForm, setShowSiteForm] = useState(false);
+  const [editingSite, setEditingSite] = useState(null);
+  const [editingTask, setEditingTask] = useState(null);
+  const [showAddTask, setShowAddTask] = useState(false);
+  const [toast, showToast] = useToast();
+
+  /* Load persisted state on mount */
+  useEffect(() => {
+    (async () => {
+      const savedSites = await storageGet('seoops:sites', []);
+      const savedTasks = await storageGet('seoops:tasks', {});
+      const savedStrategy = await storageGet('seoops:strategy', {});
+      setSites(savedSites);
+      setSiteTasks(savedTasks);
+      setSiteStrategy(savedStrategy);
+      if (savedSites.length) setActiveSiteId(savedSites[0].id);
+      setLoading(false);
+    })();
+  }, []);
+
+  /* Persist on change (debounced-ish via effect deps) */
+  useEffect(() => { if (!loading) storageSet('seoops:sites', sites); }, [sites, loading]);
+  useEffect(() => { if (!loading) storageSet('seoops:tasks', siteTasks); }, [siteTasks, loading]);
+  useEffect(() => { if (!loading) storageSet('seoops:strategy', siteStrategy); }, [siteStrategy, loading]);
+
+  const activeSite = sites.find(s => s.id === activeSiteId);
+
+  /* Generate task states for a new site from the library */
+  const generateTaskStates = (profile) => {
+    const active = buildActiveTasks(profile);
+    return active.map(libTask => ({
+      id: uid("task"),
+      libId: libTask.id,
+      title: libTask.title,
+      category: libTask.category,
+      frequency: libTask.default_frequency,
+      cms: profile.cms,
+      done: false,
+      lastDone: null,
+      notes: "",
+      edited: false,
+      custom: false
+    }));
+  };
+
+  const saveSite = (profile) => {
+    const exists = sites.some(s => s.id === profile.id);
+    if (exists) {
+      setSites(prev => prev.map(s => s.id === profile.id ? profile : s));
+      showToast("Site profile updated");
+    } else {
+      setSites(prev => [...prev, profile]);
+      setSiteTasks(prev => ({ ...prev, [profile.id]: generateTaskStates(profile) }));
+      setSiteStrategy(prev => ({ ...prev, [profile.id]: "" }));
+      setActiveSiteId(profile.id);
+      showToast("Site added — task plan generated");
+    }
+    setShowSiteForm(false);
+    setEditingSite(null);
+  };
+
+  const deleteSite = (id) => {
+    setSites(prev => prev.filter(s => s.id !== id));
+    setSiteTasks(prev => { const c = { ...prev }; delete c[id]; return c; });
+    setSiteStrategy(prev => { const c = { ...prev }; delete c[id]; return c; });
+    if (activeSiteId === id) setActiveSiteId(sites.find(s => s.id !== id)?.id || null);
+    showToast("Site removed");
+  };
+
+  const toggleTask = (siteId, taskId) => {
+    setSiteTasks(prev => ({
+      ...prev,
+      [siteId]: (prev[siteId] || []).map(t => {
+        if (t.id !== taskId) return t;
+        const nowDone = !t.done;
+        return { ...t, done: nowDone, lastDone: nowDone ? todayISO() : t.lastDone, completedOnce: nowDone ? true : t.completedOnce };
+      })
+    }));
+  };
+
+  const saveTaskEdit = (updated) => {
+    setSiteTasks(prev => ({
+      ...prev,
+      [activeSiteId]: (prev[activeSiteId] || []).map(t => t.id === updated.id ? updated : t)
+    }));
+    setEditingTask(null);
+    showToast("Task updated");
+  };
+
+  const deleteTask = (taskId) => {
+    setSiteTasks(prev => ({
+      ...prev,
+      [activeSiteId]: (prev[activeSiteId] || []).filter(t => t.id !== taskId)
+    }));
+    setEditingTask(null);
+    showToast("Task removed");
+  };
+
+  const addCustomTask = ({ title, category, freq }) => {
+    const newTask = {
+      id: uid("task"), libId: null, title, category, frequency: freq,
+      cms: activeSite?.cms || 'generic', done: false, lastDone: null, notes: "", edited: true, custom: true
+    };
+    setSiteTasks(prev => ({ ...prev, [activeSiteId]: [...(prev[activeSiteId] || []), newTask] }));
+    setShowAddTask(false);
+    showToast("Custom task added");
+  };
+
+  const updateStrategy = (text) => setSiteStrategy(prev => ({ ...prev, [activeSiteId]: text }));
+
+  /* Toggle from the global "Due" view (cross-site) */
+  const toggleFromDue = (siteId, taskId) => toggleTask(siteId, taskId);
+
+  /* Counts for "due" pill */
+  const dueCount = useMemo(() => {
+    let n = 0;
+    Object.values(siteTasks).forEach(tasks => tasks.forEach(t => {
+      if (t.done) return;
+      if (!t.lastDone) { n++; return; }
+      if (FREQ_DAYS[t.frequency] && daysBetween(t.lastDone, todayISO()) > FREQ_DAYS[t.frequency]) n++;
+    }));
+    return n;
+  }, [siteTasks]);
+
+  const currentTasks = siteTasks[activeSiteId] || [];
+
+  /* Strategy text -> signal scores -> per-task boost. Recomputes only when the
+     strategy text or active site changes, kept cheap since it's plain string matching. */
+  const strategySignals = useMemo(() => extractStrategySignals(siteStrategy[activeSiteId] || ""), [siteStrategy, activeSiteId]);
+
+  const getStrategyBoost = useCallback((t) => {
+    return strategySignals.categoryScores[t.category] || 0;
+  }, [strategySignals]);
+
+  const grouped = useMemo(() => {
+    const foundation = []; const recurring = { daily:[], weekly:[], monthly:[], quarterly:[] }; const audit = [];
+    currentTasks.forEach(t => {
+      const libTask = TASK_LIBRARY.find(l => l.id === t.libId);
+      const phase = libTask?.phase;
+      if (t.frequency === 'one-time' && phase === 'audit') audit.push(t);
+      else if (t.frequency === 'one-time') foundation.push(t);
+      else if (recurring[t.frequency]) recurring[t.frequency].push(t);
+      else recurring.monthly.push(t);
+    });
+    // Within each group, surface strategy-matched tasks first (stable sort keeps original order otherwise)
+    const byStrategy = (a, b) => getStrategyBoost(b) - getStrategyBoost(a);
+    foundation.sort(byStrategy); audit.sort(byStrategy);
+    Object.keys(recurring).forEach(k => recurring[k].sort(byStrategy));
+    return { foundation, recurring, audit };
+  }, [currentTasks, getStrategyBoost]);
+
+  if (loading) return <div className="loading-screen">Loading your workspace…</div>;
+
+
+  return (
+    <div className="app">
+      {/* RAIL */}
+      <div className="rail">
+        <div className="rail-brand"><span className="dot"></span>SEO Ops</div>
+        <div className="rail-section-label">Sites</div>
+        <div className="site-list">
+          {sites.map(s => (
+            <div key={s.id} className={"site-item" + (s.id === activeSiteId ? " active" : "")} onClick={() => { setActiveSiteId(s.id); setView('plan'); }}>
+              <div className="site-item-name">{s.name}</div>
+              <div className="site-item-meta">{s.cms} · {STATUS_OPTIONS.find(o=>o.value===s.status)?.label.split(' ')[0]}</div>
+            </div>
+          ))}
+          <button className="add-site-btn" onClick={() => setShowSiteForm(true)}>+ Add site</button>
+        </div>
+        <div className="rail-nav">
+          <button className={"rail-nav-item" + (view === 'due' ? " active" : "")} onClick={() => setView('due')}>
+            <Icon name="bell" size={15}/> Due across sites {dueCount > 0 && `(${dueCount})`}
+          </button>
+        </div>
+      </div>
+
+      {/* MAIN */}
+      <div className="main">
+        <div className="topbar">
+          <div>
+            <div className="topbar-title">{view === 'due' ? 'Due across all sites' : (activeSite ? activeSite.name : 'No site selected')}</div>
+            <div className="topbar-sub">
+              {view === 'due' ? 'Everything overdue or due soon, across every site you manage.' :
+                (activeSite ? `${activeSite.market} · ${activeSite.niche.filter(n=>n!=='any').join(', ') || 'general'} · ${activeSite.size} pages` : 'Add a site to generate its plan')}
+            </div>
+          </div>
+          {view !== 'due' && activeSite && (
+            <div className="due-pill" onClick={() => setView('due')}>
+              <Icon name="bell" size={13}/> <span className="count">{dueCount}</span> due across all sites
+            </div>
+          )}
+        </div>
+
+        <div className="content">
+          {!activeSite && view !== 'due' ? (
+            <div className="empty-state">
+              <div className="icon"><Icon name="target" size={28}/></div>
+              <div>No sites yet. Add your first site to generate its task plan automatically.</div>
+              <div style={{marginTop:14}}><button className="btn btn-primary" onClick={() => setShowSiteForm(true)}><Icon name="plus" size={13}/> Add a site</button></div>
+            </div>
+          ) : view === 'due' ? (
+            <DueView allSitesTasks={siteTasks} sites={sites} onToggle={toggleFromDue} />
+          ) : (
+            <React.Fragment>
+              <div className="tabs">
+                <button className={"tab" + (view === 'plan' ? " active" : "")} onClick={() => setView('plan')}>Plan</button>
+                <button className={"tab" + (view === 'strategy' ? " active" : "")} onClick={() => setView('strategy')}>Strategy</button>
+                <button className={"tab" + (view === 'cadence' ? " active" : "")} onClick={() => setView('cadence')}>Cadence overview</button>
+                <button className={"tab" + (view === 'settings' ? " active" : "")} onClick={() => setView('settings')}>Site settings</button>
+              </div>
+
+              {view === 'plan' && (
+                <React.Fragment>
+                  <div style={{display:'flex',justifyContent:'flex-end',marginBottom:14}}>
+                    <button className="btn btn-sm" onClick={() => setShowAddTask(true)}><Icon name="plus" size={12}/> Add custom task</button>
+                  </div>
+
+                  {grouped.foundation.length > 0 && (
+                    <div className="task-group">
+                      <div className="task-group-header">
+                        <span className="task-group-title">Setup checklist</span>
+                        <span className="task-group-count">{grouped.foundation.filter(t=>!t.done).length} open</span>
+                      </div>
+                      {grouped.foundation.map(t => (
+                        <TaskRow key={t.id} taskState={t} libTask={TASK_LIBRARY.find(l=>l.id===t.libId)} onToggle={(id)=>toggleTask(activeSiteId,id)} onEdit={setEditingTask} strategyBoost={getStrategyBoost(t)}/>
+                      ))}
+                    </div>
+                  )}
+
+                  {grouped.audit.length > 0 && (
+                    <div className="task-group">
+                      <div className="task-group-header">
+                        <span className="task-group-title">Recovery audit</span>
+                        <span className="task-group-count">{grouped.audit.filter(t=>!t.done).length} open</span>
+                      </div>
+                      {grouped.audit.map(t => (
+                        <TaskRow key={t.id} taskState={t} libTask={TASK_LIBRARY.find(l=>l.id===t.libId)} onToggle={(id)=>toggleTask(activeSiteId,id)} onEdit={setEditingTask} strategyBoost={getStrategyBoost(t)}/>
+                      ))}
+                    </div>
+                  )}
+
+                  {['daily','weekly','monthly','quarterly'].map(freq => grouped.recurring[freq].length > 0 && (
+                    <div className="task-group" key={freq}>
+                      <div className="task-group-header">
+                        <span className="task-group-title">{FREQ_LABEL[freq]} plan</span>
+                        <span className="task-group-count">{grouped.recurring[freq].filter(t=>!t.done).length} open</span>
+                      </div>
+                      {grouped.recurring[freq].map(t => (
+                        <TaskRow key={t.id} taskState={t} libTask={TASK_LIBRARY.find(l=>l.id===t.libId)} onToggle={(id)=>toggleTask(activeSiteId,id)} onEdit={setEditingTask} strategyBoost={getStrategyBoost(t)}/>
+                      ))}
+                    </div>
+                  ))}
+
+                  {currentTasks.length === 0 && (
+                    <div className="empty-state">No tasks match this site's profile yet. Try adjusting site settings or add a custom task.</div>
+                  )}
+                </React.Fragment>
+              )}
+
+              {view === 'strategy' && (
+                <div className="card">
+                  <div className="section-title">Strategy document</div>
+                  <div className="section-desc">A living narrative — goals, target keywords, positioning. Fully editable. The Plan tab reads this text and surfaces matching tasks first — see what it picked up below.</div>
+                  <textarea
+                    style={{minHeight:340}}
+                    value={siteStrategy[activeSiteId] || ""}
+                    onChange={e => updateStrategy(e.target.value)}
+                    placeholder={"e.g.\n\nPrimary goal: rank top-3 for 'emergency plumber [city]' within 6 months.\n\nTarget keyword clusters:\n- Emergency repair (high intent, local)\n- Routine maintenance (lower intent, content play)\n\nPositioning: fastest response time in the metro area, not cheapest.\n\nCompetitive notes: ..."}
+                  />
+                  {strategySignals.matchedTerms.length > 0 ? (
+                    <div style={{marginTop:14,paddingTop:14,borderTop:'1px solid var(--line)'}}>
+                      <div style={{fontSize:12,fontWeight:500,color:'var(--slate)',marginBottom:8}}>Picked up from this text — these categories are being surfaced first on the Plan tab:</div>
+                      <div className="tag-options">
+                        {Object.entries(strategySignals.categoryScores).sort((a,b)=>b[1]-a[1]).map(([cat,score]) => (
+                          <span key={cat} className="tag tag-strategy" style={{fontFamily:'Inter, sans-serif'}}>{CAT_LABEL[cat]} ({score} match{score>1?'es':''})</span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{marginTop:14,paddingTop:14,borderTop:'1px solid var(--line)',fontSize:12,color:'var(--slate)'}}>
+                      No category signals detected yet. Mention things like "local visibility," "content," "backlinks," or "site speed" and matching tasks will surface first in the Plan tab.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {view === 'cadence' && (
+                <div className="cadence-grid">
+                  {['daily','weekly','monthly','quarterly'].map(freq => (
+                    <div className="cadence-card" key={freq}>
+                      <div className="cadence-label">{FREQ_LABEL[freq]}</div>
+                      <div className="cadence-num">{(grouped.recurring[freq]||[]).length}</div>
+                      <div style={{fontSize:12,color:'var(--slate)',marginTop:4}}>tasks on this cadence</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {view === 'settings' && (
+                <div className="card">
+                  <div className="section-title">Site profile</div>
+                  <div className="section-desc">Editing this won't change tasks you've already customized — only tasks you haven't touched will reflect new profile filters next time you regenerate.</div>
+                  <div style={{display:'flex',gap:8,marginTop:10}}>
+                    <button className="btn" onClick={() => setEditingSite(activeSite)}><Icon name="edit" size={13}/> Edit profile</button>
+                    <button className="btn" onClick={() => {
+                      setSiteTasks(prev => ({ ...prev, [activeSiteId]: generateTaskStates(activeSite) }));
+                      showToast("Plan regenerated from current profile");
+                    }}>Regenerate plan from profile</button>
+                    <button className="btn btn-danger" onClick={() => { if(confirm('Remove this site and all its data?')) deleteSite(activeSiteId); }}><Icon name="trash" size={13}/> Remove site</button>
+                  </div>
+                </div>
+              )}
+            </React.Fragment>
+          )}
+        </div>
+      </div>
+
+      {showSiteForm && <SiteForm onSave={saveSite} onCancel={() => setShowSiteForm(false)} />}
+      {editingSite && <SiteForm initial={editingSite} onSave={saveSite} onCancel={() => setEditingSite(null)} />}
+      {editingTask && <TaskEditModal task={editingTask} onSave={saveTaskEdit} onCancel={() => setEditingTask(null)} onDelete={deleteTask} />}
+      {showAddTask && <AddTaskModal onSave={addCustomTask} onCancel={() => setShowAddTask(false)} />}
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
